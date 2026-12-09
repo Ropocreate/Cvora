@@ -1,0 +1,259 @@
+# Cvora
+Best resume maker 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CVora AI — Build Your Career. Make Your First Impression Count.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: '#111827',
+            violet: '#7457FF',
+            cyan: '#42D6E8',
+            offwhite: '#F8FAFC',
+            darkbg: '#0B1020'
+          }
+        }
+      }
+    }
+  </script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-sheet { box-shadow: none !important; margin: 0 !important; width: 100% !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#111827] dark:bg-[#0B1020] dark:text-slate-100 transition-colors">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const TEMPLATES = [
+      "Modern Professional", "Classic Corporate", "Minimalist", "Student/Fresher",
+      "Software Developer", "Creative Professional", "Executive", "Academic",
+      "Finance Professional", "International Standard"
+    ];
+
+    const FEATURES = [
+      { title: "AI Resume Builder", desc: "Guided multi-step builder with live preview & truthful bullet rewriting." },
+      { title: "ATS Resume Checker", desc: "100-point explainable score, keyword gap analysis & parsing checks." },
+      { title: "AI Cover Letter Generator", desc: "Role & company tailored cover letters across formal, concise & entry tones." },
+      { title: "Portfolio Website Builder", desc: "Turn your resume into cvora.ai/portfolio/username with 8 themes." },
+      { title: "Job Description Matcher", desc: "Match required vs. preferred skills against your resume truthfully." },
+      { title: "AI Interview Preparation", desc: "Mock interviews with strengths, improvements & example answers." },
+      { title: "LinkedIn Profile Optimizer", desc: "Upgrade headlines, About section & networking messages." },
+      { title: "Career Path Explorer", desc: "Explore roles, skill gaps & next steps for freshers and pros." }
+    ];
+
+    const PLANS = [
+      { name: "Free", price: "₹0", period: "/forever", features: ["1 active resume", "3 basic templates", "5 AI credits/mo", "2 ATS checks/mo", "1 cover letter"] },
+      { name: "Pro", price: "₹99", period: "/month", popular: true, features: ["Unlimited resumes", "All 10 templates", "100 AI credits/mo", "20 ATS checks/mo", "JD Matcher & Portfolio themes"] },
+      { name: "Career Plus", price: "₹199", period: "/month", features: ["Everything in Pro", "300 AI credits/mo", "50 ATS checks/mo", "Unlimited cover letters", "AI Interview & LinkedIn Coach"] }
+    ];
+
+    function App() {
+      const [dark, setDark] = useState(false);
+      const [page, setPage] = useState("home");
+      const [name, setName] = useState("Aarav Sharma");
+      const [role, setRole] = useState("Frontend / Full-Stack Developer");
+      const [email, setEmail] = useState("aarav.sharma@example.com");
+      const [summary, setSummary] = useState("Detail-oriented developer building fast, accessible web applications with React, TypeScript, and modern UI systems.");
+      const [skills, setSkills] = useState("React, JavaScript, TypeScript, Tailwind CSS, Node.js, Git");
+      const [exp, setExp] = useState("Built responsive web dashboards and reduced UI load times by 28% through component optimization.");
+      const [selectedTemplate, setSelectedTemplate] = useState("Modern Professional");
+      const [rawBullet, setRawBullet] = useState("Worked on fixing bugs and making website faster");
+      const [improvedBullet, setImprovedBullet] = useState("");
+      const [jdText, setJdText] = useState("");
+      const [atsResult, setAtsResult] = useState(null);
+      const [checkoutPlan, setCheckoutPlan] = useState(null);
+
+      const toggleDark = () => {
+        setDark(!dark);
+        document.documentElement.classList.toggle("dark", !dark);
+      };
+
+      const polishBullet = () => {
+        setImprovedBullet(`Engineered UI performance improvements and resolved production bugs across web modules, improving page responsiveness for end users (${rawBullet.trim()}).`);
+      };
+
+      const runAtsCheck = () => {
+        const resumeBlob = `${role} ${summary} ${skills} ${exp}`.toLowerCase();
+        const jdWords = jdText.toLowerCase().match(/[a-z]{3,}/g) || [];
+        const uniqueJd = [...new Set(jdWords)].slice(0, 12);
+        const matched = uniqueJd.filter(w => resumeBlob.includes(w));
+        const missing = uniqueJd.filter(w => !resumeBlob.includes(w));
+        const score = uniqueJd.length ? Math.min(96, Math.max(48, Math.round((matched.length / uniqueJd.length) * 85 + 15))) : 78;
+        setAtsResult({ score, matched, missing });
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          {/* Sticky Navbar */}
+          <header className="no-print sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#0B1020]/90 backdrop-blur">
+            <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+              <button onClick={() => setPage("home")} className="flex items-center gap-2 font-bold text-lg">
+                <span className="w-8 h-8 rounded-lg bg-[#7457FF] text-white flex items-center justify-center font-extrabold">C</span>
+                <span>CVora <span className="text-[#7457FF]">AI</span></span>
+              </button>
+
+              <nav className="hidden md:flex items-center gap-5 text-sm font-medium">
+                <button onClick={() => setPage("home")} className="hover:text-[#7457FF]">Home</button>
+                <button onClick={() => setPage("builder")} className="hover:text-[#7457FF]">Resume Builder</button>
+                <button onClick={() => setPage("ats")} className="hover:text-[#7457FF]">ATS Checker</button>
+                <button onClick={() => setPage("pricing")} className="hover:text-[#7457FF]">Pricing</button>
+              </nav>
+
+              <div className="flex items-center gap-2">
+                <button onClick={toggleDark} className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium">
+                  {dark ? "Light" : "Dark"}
+                </button>
+                <button onClick={() => setPage("builder")} className="px-4 py-2 rounded-lg bg-[#7457FF] hover:bg-[#6244f5] text-white text-sm font-semibold">
+                  Build My Resume
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Content */}
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
+            {page === "home" && (
+              <div className="space-y-14">
+                {/* Hero */}
+                <section className="grid lg:grid-cols-2 gap-8 items-center">
+                  <div className="space-y-5">
+                    <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[#7457FF]/10 text-[#7457FF] border border-[#7457FF]/30">
+                      Your AI Career Assistant • INR (₹) Plans
+                    </span>
+                    <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                      Your Dream Career Starts With a Better First Impression.
+                    </h1>
+                    <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg">
+                      Create ATS-friendly resumes, stunning portfolios, personalized cover letters, and job-ready applications with the power of AI.
+                    </p>
+                    <div className="flex flex-wrap gap-3">
+                      <button onClick={() => setPage("builder")} className="px-5 py-3 rounded-xl bg-[#7457FF] text-white font-semibold hover:bg-[#6244f5]">
+                        Build My Resume — Free
+                      </button>
+                      <button onClick={() => setPage("ats")} className="px-5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold hover:border-[#42D6E8]">
+                        Explore ATS Checker
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Interactive Bullet Enhancer Preview */}
+                  <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 shadow-sm space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#42D6E8]">Live AI Bullet Enhancer</span>
+                      <span className="text-xs text-slate-400">No fabricated metrics</span>
+                    </div>
+                    <textarea
+                      rows="2"
+                      value={rawBullet}
+                      onChange={(e) => setRawBullet(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent p-3 text-sm"
+                      placeholder="Type a rough experience bullet..."
+                    />
+                    <button onClick={polishBullet} className="w-full py-2.5 rounded-xl bg-[#111827] dark:bg-[#7457FF] text-white text-sm font-semibold">
+                      Enhance Bullet Point
+                    </button>
+                    {improvedBullet && (
+                      <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm">
+                        <div className="font-semibold text-emerald-600 dark:text-emerald-400 mb-1">Suggested Improvement:</div>
+                        <p>{improvedBullet}</p>
+                      </div>
+                    )}
+                  </div>
+                </section>
+
+                {/* 8 Features Grid */}
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-bold">Core Career Suite</h2>
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {FEATURES.map((f) => (
+                      <div key={f.title} onClick={() => setPage("builder")} className="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 hover:border-[#7457FF] transition">
+                        <h3 className="font-bold mb-1.5">{f.title}</h3>
+                        <p className="text-sm text-slate-600 dark:text-slate-400">{f.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* 10 Resume Templates */}
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-bold">10 Resume Templates</h2>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    {TEMPLATES.map((t) => (
+                      <button
+                        key={t}
+                        onClick={() => { setSelectedTemplate(t); setPage("builder"); }}
+                        className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] text-left hover:border-[#42D6E8]"
+                      >
+                        <div className="h-16 rounded bg-slate-100 dark:bg-slate-800 mb-2" />
+                        <div className="text-xs font-semibold">{t}</div>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {page === "builder" && (
+              <div className="grid lg:grid-cols-2 gap-8">
+                {/* Editor */}
+                <div className="no-print space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-xl font-bold">AI Resume Builder</h2>
+                    <button onClick={() => window.print()} className="px-3 py-1.5 rounded-lg bg-[#7457FF] text-white text-xs font-semibold">
+                      Print / Save PDF
+                    </button>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">Template</label>
+                    <select value={selectedTemplate} onChange={(e) => setSelectedTemplate(e.target.value)} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-2.5 text-sm">
+                      {TEMPLATES.map(t => <option key={t} value={t} className="text-black">{t}</option>)}
+                    </select>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">Full Name</label>
+                      <input value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-2.5 text-sm" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">Target Role</label>
+                      <input value={role} onChange={(e) => setRole(e.target.value)} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-2.5 text-sm" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">Email</label>
+                    <input value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-2.5 text-sm" />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">Professional Summary</label>
+                    <textarea rows="3" value={summary} onChange={(e) => setSummary(e.target.value)} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-2.5 text-sm" />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">Skills</label>
+                    <input value={skills} onChange={(e) => setSkills(e.target.value)} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-2.5 text-sm" />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">Work Experience / Projects</label>
+                    <textarea rows="3" value={exp} onChange={(e) => setExp

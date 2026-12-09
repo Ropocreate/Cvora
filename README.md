@@ -1,2 +1,0 @@
-# Cvora
-Best resume maker 
